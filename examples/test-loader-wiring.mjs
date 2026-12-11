@@ -6,18 +6,19 @@ import { dirname, resolve } from 'node:path';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const loader = readFileSync(resolve(root, 'mod-loader.js'), 'utf8');
 const checks = [
-  ['instantiates separate WebAssembly modules', /WebAssembly\.instantiate\(compiled, imports\)/],
-  ['requires mod_init', /available\.mod_init !== \"function\"/],
-  ['validates optional mod_update export type', /available\.mod_update !== undefined && available\.mod_update !== \"function\"/],
-  ['validates optional mod_shutdown export type', /available\.mod_shutdown !== undefined && available\.mod_shutdown !== \"function\"/],
-  ['calls mod_init', /instance\.exports\.mod_init\(\)/],
-  ['calls mod_update from the browser frame loop', /item\.exports\.mod_update\(delta\)/],
-  ['calls mod_shutdown on pagehide', /window\.addEventListener\("pagehide", stopWasmMods\)/],
-  ['uses requestAnimationFrame for mod_update', /window\.requestAnimationFrame\(tick\)/],
-  ['limits host imports to the documented functions', /item\.name !== "hedge_log" && item\.name !== "hedge_set_mod_badge"/]
+  ['uses IndexedDB to save installed mods', /indexedDB\.open\(DB_NAME, DB_VERSION\)/],
+  ['loads ZIP archives through JSZip', /JSZip\.loadAsync\(buffer, \{ checkCRC32: true \}\)/],
+  ['requires a mod.ini file', /mod\\\.ini/],
+  ['requires a Data folder for asset mods', /data\\\\\//i],
+  ['rejects unsafe archive paths', /function safeArchivePath\([\s\S]*?part !== "\.\."[\s\S]*?return false/],
+  ['records native LogicFile and DLLFile as unsupported', /logicFile: ini\.logicfile[\s\S]*?dllFile: ini\.dllfile/],
+  ['hooks asset injection into Emscripten preRun', /Module\.preRun\.push\(function \(\)/],
+  ['writes enabled mod assets into the virtual filesystem', /fs\.writeFile\(destination, file\.bytes\)/],
+  ['does not execute uploaded WebAssembly modules in this first version', !/WebAssembly\.instantiate\(/.test(loader)]
 ];
 
-for (const [label, pattern] of checks) {
-  assert.match(loader, pattern, `mod-loader.js: missing ${label}`);
+for (const [label, check] of checks) {
+  if (check instanceof RegExp) assert.match(loader, check, `mod-loader.js: missing ${label}`);
+  else assert.equal(check, true, `mod-loader.js: unexpected execution support detected`);
   console.log(`PASS loader wiring: ${label}`);
 }
