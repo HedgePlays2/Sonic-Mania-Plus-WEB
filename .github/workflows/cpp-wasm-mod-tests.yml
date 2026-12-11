@@ -1,4 +1,4 @@
-name: C++ WebAssembly mod tests
+name: Browser mod manager checks
 
 on:
   push:
@@ -24,7 +24,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y clang lld
-      - name: Build WebAssembly examples and test lifecycle
+      - name: Build WebAssembly example modules
         run: bash examples/build-wasm-examples.sh
-      - name: Verify browser loader lifecycle wiring
+      - name: Verify browser asset mod loader wiring
         run: node examples/test-loader-wiring.mjs
