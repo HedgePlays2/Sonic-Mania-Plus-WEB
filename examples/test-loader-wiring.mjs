@@ -18,7 +18,7 @@ const checks = [
 ];
 
 for (const [label, check] of checks) {
-  if (check instanceof RegExp) assert.match(loader, check, \`mod-loader.js: missing \${label}\`);
-  else assert.equal(check, true, \`mod-loader.js: unexpected execution support detected\`);
-  console.log(\`PASS loader wiring: \${label}\`);
+  if (check instanceof RegExp) assert.match(loader, check, `mod-loader.js: missing \${label}`);
+  else assert.equal(check, true, `mod-loader.js: unexpected execution support detected`);
+  console.log(`PASS loader wiring: \${label}`);
 }
