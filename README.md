@@ -1,18 +1,18 @@
 # Sonic Mania Plus Web
 
-Sonic Mania Plus web port by Crunch Arcade / Crunchtop;
+Sonic Mania Plus web port by Crunch Arcade / Crunchtop.
 
 ## Play
 
 - GitHub Pages: https://hedgeplays2.github.io/Sonic-Mania-Plus-WEB/
 
-## Use
+## Browser mod loader
 
-Open the GitHub Pages link in your browser to play.
+The project is restarting its mod loader with standard Sonic Mania data mods as the first target. Open **Mods** in the game controls to import a ZIP, enable or disable installed mods, and manage the local collection.
 
-## Experimental modding
+See [MODDING.md](./MODDING.md) for the supported archive layout and current compatibility limits.
 
-See [MODDING.md](./MODDING.md) for the browser mod formats and C++ WebAssembly runtime. The first visible C++ example is the [Super Speed Mod ZIP](./examples/super-speed-indicator/Super-Speed-Mod.zip); it proves the module lifecycle and browser badge host call, but does not change Sonic's movement speed.
+The initial loader supports asset-only ZIP mods. Native RSDK `LogicFile` mods and Windows/Steam `DLLFile` mods are not supported by the current prebuilt browser engine.
 
 ## Credits
 
