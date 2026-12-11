@@ -9,7 +9,7 @@ const checks = [
   ['uses IndexedDB to save installed mods', /indexedDB\.open\(DB_NAME, DB_VERSION\)/],
   ['loads ZIP archives through JSZip', /JSZip\.loadAsync\(buffer, \{ checkCRC32: true \}\)/],
   ['requires a mod.ini file', /mod\.ini/],
-  ['requires a Data folder for asset mods', /data\\\//i],
+  ['requires a Data folder for asset mods', /data\//i],
   ['rejects unsafe archive paths', /function safeArchivePath\([\s\S]*?part !== "\.\."[\s\S]*?return false/],
   ['records native LogicFile and DLLFile as unsupported', /logicFile: ini\.logicfile[\s\S]*?dllFile: ini\.dllfile/],
   ['hooks asset injection into Emscripten preRun', /Module\.preRun\.push\(function \(\)/],
