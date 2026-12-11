@@ -1207,8 +1207,8 @@
             }
         );
 
+        // The event bubbles from window to document; dispatch it only once.
         window.dispatchEvent(event);
-        document.dispatchEvent(event);
 
         canvas.focus();
     }
@@ -1240,8 +1240,8 @@
             }
         );
 
+        // The event bubbles from window to document; dispatch it only once.
         window.dispatchEvent(event);
-        document.dispatchEvent(event);
     }
 
 
