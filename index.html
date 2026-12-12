@@ -1181,208 +1181,87 @@
     }
 
 
-    function sendKeyDown(keyCode) {
-
-        var event = new KeyboardEvent(
-            'keydown',
-            {
-                key:
-                    keyCode === 'KeyA' ? 'a' :
-                    keyCode === 'KeyS' ? 's' :
-                    keyCode === 'KeyQ' ? 'q' :
-                    keyCode === 'KeyW' ? 'w' :
-                    keyCode === 'Escape' ? 'Escape' :
-                    keyCode === 'ArrowUp' ? 'ArrowUp' :
-                    keyCode === 'ArrowDown' ? 'ArrowDown' :
-                    keyCode === 'ArrowLeft' ? 'ArrowLeft' :
-                    keyCode === 'ArrowRight' ? 'ArrowRight' :
-                    keyCode,
-
-                code: keyCode,
-                keyCode: getLegacyKeyCode(keyCode),
-                which: getLegacyKeyCode(keyCode),
-
-                bubbles: true,
-                cancelable: true
-            }
-        );
-
-        // The event bubbles from window to document; dispatch it only once.
-        window.dispatchEvent(event);
-
-        canvas.focus();
+    // Dispatch on the canvas so events bubble UP through document and window.
+    function makeKeyboardEvent(type, keyCode) {
+        var key = keyCode === 'KeyA' ? 'a' :
+            keyCode === 'KeyS' ? 's' :
+            keyCode === 'KeyQ' ? 'q' :
+            keyCode === 'KeyW' ? 'w' :
+            keyCode === 'Escape' ? 'Escape' : keyCode;
+        return new KeyboardEvent(type, {
+            key: key, code: keyCode,
+            keyCode: getLegacyKeyCode(keyCode),
+            which: getLegacyKeyCode(keyCode),
+            bubbles: true, cancelable: true
+        });
     }
 
+    function sendKeyDown(keyCode) {
+        canvas.dispatchEvent(makeKeyboardEvent('keydown', keyCode));
+    }
 
     function sendKeyUp(keyCode) {
-
-        var event = new KeyboardEvent(
-            'keyup',
-            {
-                key:
-                    keyCode === 'KeyA' ? 'a' :
-                    keyCode === 'KeyS' ? 's' :
-                    keyCode === 'KeyQ' ? 'q' :
-                    keyCode === 'KeyW' ? 'w' :
-                    keyCode === 'Escape' ? 'Escape' :
-                    keyCode === 'ArrowUp' ? 'ArrowUp' :
-                    keyCode === 'ArrowDown' ? 'ArrowDown' :
-                    keyCode === 'ArrowLeft' ? 'ArrowLeft' :
-                    keyCode === 'ArrowRight' ? 'ArrowRight' :
-                    keyCode,
-
-                code: keyCode,
-                keyCode: getLegacyKeyCode(keyCode),
-                which: getLegacyKeyCode(keyCode),
-
-                bubbles: true,
-                cancelable: true
-            }
-        );
-
-        // The event bubbles from window to document; dispatch it only once.
-        window.dispatchEvent(event);
+        canvas.dispatchEvent(makeKeyboardEvent('keyup', keyCode));
     }
 
+    // Several buttons share jump keys; keep each key held until its last owner releases.
+    var touchKeyOwners = new Map();
+
+    function addTouchKeyOwner(keyCode, owner) {
+        var owners = touchKeyOwners.get(keyCode);
+        if (!owners) {
+            owners = new Set();
+            touchKeyOwners.set(keyCode, owners);
+        }
+        if (owners.has(owner)) return;
+        owners.add(owner);
+        if (owners.size === 1) sendKeyDown(keyCode);
+    }
+
+    function removeTouchKeyOwner(keyCode, owner) {
+        var owners = touchKeyOwners.get(keyCode);
+        if (!owners || !owners.has(owner)) return;
+        owners.delete(owner);
+        if (owners.size === 0) {
+            touchKeyOwners.delete(keyCode);
+            sendKeyUp(keyCode);
+        }
+    }
 
     function setupTouchButton(button) {
-
-        var key =
-            button.dataset.key;
-
-        var pressedPointers =
-            new Set();
-
+        var key = button.dataset.key;
+        var pressedPointers = new Map();
+        button._pressedPointers = pressedPointers;
 
         function press(event) {
-
             event.preventDefault();
             event.stopPropagation();
-
-            if (pressedPointers.has(
-                event.pointerId
-            ))
-                return;
-
-            pressedPointers.add(
-                event.pointerId
-            );
-
-            button.classList.add(
-                'pressed'
-            );
-
-            sendKeyDown(key);
-
-            try {
-
-                button.setPointerCapture(
-                    event.pointerId
-                );
-
-            } catch (e) {}
+            if (pressedPointers.has(event.pointerId)) return;
+            var owner = button.id + ':' + event.pointerId;
+            pressedPointers.set(event.pointerId, owner);
+            button.classList.add('pressed');
+            addTouchKeyOwner(key, owner);
+            try { button.setPointerCapture(event.pointerId); } catch (e) {}
         }
-
 
         function release(event) {
-
             event.preventDefault();
             event.stopPropagation();
-
-            if (!pressedPointers.has(
-                event.pointerId
-            ))
-                return;
-
-            pressedPointers.delete(
-                event.pointerId
-            );
-
-            if (
-                pressedPointers.size === 0
-            ) {
-
-                button.classList.remove(
-                    'pressed'
-                );
-
-                sendKeyUp(key);
-            }
-
-            try {
-
-                button.releasePointerCapture(
-                    event.pointerId
-                );
-
-            } catch (e) {}
+            var owner = pressedPointers.get(event.pointerId);
+            if (!owner) return;
+            pressedPointers.delete(event.pointerId);
+            removeTouchKeyOwner(key, owner);
+            if (pressedPointers.size === 0) button.classList.remove('pressed');
+            try { button.releasePointerCapture(event.pointerId); } catch (e) {}
         }
 
-
-        button.addEventListener(
-            'pointerdown',
-            press,
-            {
-                passive: false
-            }
-        );
-
-
-        button.addEventListener(
-            'pointerup',
-            release,
-            {
-                passive: false
-            }
-        );
-
-
-        button.addEventListener(
-            'pointercancel',
-            release,
-            {
-                passive: false
-            }
-        );
-
-
-        button.addEventListener(
-            'lostpointercapture',
-            function(event) {
-
-                if (
-                    pressedPointers.has(
-                        event.pointerId
-                    )
-                ) {
-
-                    pressedPointers.delete(
-                        event.pointerId
-                    );
-
-                    if (
-                        pressedPointers.size === 0
-                    ) {
-
-                        button.classList.remove(
-                            'pressed'
-                        );
-
-                        sendKeyUp(key);
-                    }
-                }
-            }
-        );
-
-
-        button.addEventListener(
-            'contextmenu',
-            function(event) {
-
-                event.preventDefault();
-
-            }
-        );
+        button.addEventListener('pointerdown', press, { passive: false });
+        button.addEventListener('pointerup', release, { passive: false });
+        button.addEventListener('pointercancel', release, { passive: false });
+        button.addEventListener('lostpointercapture', release, { passive: false });
+        button.addEventListener('contextmenu', function(event) {
+            event.preventDefault();
+        });
     }
 
 
@@ -1399,51 +1278,21 @@
        TOUCH CLEANUP
        ========================= */
 
-    window.addEventListener(
-        'blur',
-        function() {
+    function releaseAllTouchKeys() {
+        touchKeyOwners.forEach(function(owners, keyCode) {
+            sendKeyUp(keyCode);
+        });
+        touchKeyOwners.clear();
+        document.querySelectorAll('[data-key]').forEach(function(button) {
+            if (button._pressedPointers) button._pressedPointers.clear();
+            button.classList.remove('pressed');
+        });
+    }
 
-            document
-                .querySelectorAll(
-                    '[data-key]'
-                )
-                .forEach(
-                    function(button) {
-
-                        button.classList.remove(
-                            'pressed'
-                        );
-
-                    }
-                );
-        }
-    );
-
-
-    document.addEventListener(
-        'visibilitychange',
-        function() {
-
-            if (
-                document.hidden
-            ) {
-
-                document
-                    .querySelectorAll(
-                        '[data-key]'
-                    )
-                    .forEach(
-                        function(button) {
-
-                            button.classList.remove(
-                                'pressed'
-                            );
-
-                        }
-                    );
-            }
-        }
-    );
+    window.addEventListener('blur', releaseAllTouchKeys);
+    document.addEventListener('visibilitychange', function() {
+        if (document.hidden) releaseAllTouchKeys();
+    });
 
 
     /* =========================
