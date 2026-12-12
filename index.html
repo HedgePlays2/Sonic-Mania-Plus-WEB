@@ -17,8 +17,13 @@
 <title>Sonic Mania Plus</title>
 
 <meta name="theme-color" content="#0758c9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sonic Mania Plus">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/sonic-mania-192.svg">
 
-<link rel="icon" href="https://image.api.playstation.com/gs2-sec/appkgo/prod/CUSA07010_00/3/i_ad76ec0060a76200ff44a8242a9204cb896f2f28444606d73b635fb7497468b8/i/icon0.png" type="image/png" sizes="512x512" referrerpolicy="no-referrer">
+<link rel="icon" href="./icons/sonic-mania-192.svg" type="image/svg+xml">
 
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
@@ -1704,21 +1709,18 @@
 ```
 
 <script>
-/* This project uses a normal browser favicon, not an installable PWA. */
+/* Installable PWA: the service worker only caches the local app shell.
+   The large game engine and Data.rsdk download remain network-loaded. */
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.getRegistrations().then(function (registrations) {
-    registrations.forEach(function (registration) {
-      if (registration.scope.startsWith(location.origin + location.pathname.replace(/[^/]*$/, ''))) {
-        registration.unregister();
-      }
-    });
-  }).catch(function () {});
-  if ('caches' in window) {
-    caches.keys().then(function (keys) {
-      keys.filter(function (key) { return key.startsWith('sonic-mania-plus-shell-'); })
-        .forEach(function (key) { caches.delete(key); });
-    }).catch(function () {});
-  }
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js', { scope: './' })
+      .then(function (registration) {
+        console.log('Sonic Mania Plus PWA ready:', registration.scope);
+      })
+      .catch(function (error) {
+        console.warn('PWA service worker registration failed:', error);
+      });
+  });
 }
 </script>
 </body>
