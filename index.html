@@ -10,7 +10,6 @@
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
 
-```
 <meta name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 
@@ -50,16 +49,21 @@
        ========================= */
 
     canvas {
-        position: absolute;
+        position: fixed;
 
         left: 50%;
         top: 50%;
 
+        /* Keep the 424:240 game viewport centered on mobile Safari.
+           100vh is the fallback; 100dvh tracks the visible iPhone viewport. */
         width: min(100vw, calc(100vh * (424 / 240)));
         height: min(100vh, calc(100vw * (240 / 424)));
+        width: min(100vw, calc(100dvh * (424 / 240)));
+        height: min(100dvh, calc(100vw * (240 / 424)));
 
         max-width: 100vw;
         max-height: 100vh;
+        max-height: 100dvh;
 
         transform: translate(-50%, -50%);
 
@@ -695,13 +699,11 @@
         display: none;
     }
 </style>
-```
 
 </head>
 
 <body class="loading">
 
-```
 <!-- =========================
      GAME CANVAS
      ========================= -->
@@ -1706,7 +1708,6 @@
     type="text/javascript"
     src="https://cdn.jsdelivr.net/gh/UGBONTOP/Sonic-Mania-InYourBrowser@refs/heads/main/RSDKv5U.js">
 </script>
-```
 
 <script>
 /* Installable PWA: the service worker only caches the local app shell.
